@@ -25,7 +25,13 @@ If `command -v sks` points at a different installation, remove that stale entry 
 
 ## Doctor reports a failed check
 
-Run `sks doctor --json` again and follow the recovery action printed by the command. Do not bypass a check by deleting state or claiming success. If the recovery action fails twice, attach the redacted JSON and the exact command to a bug report.
+In SKS Center, **Diagnostics → Run Quick Check** runs the fast
+`sks doctor --json` profile. A successful result does not mean deep checks
+ran. If the issue persists, use **Overview → Run Doctor** or run
+`sks doctor --full --json` in a terminal. Review the recovery action before
+applying it, and do not bypass a check by deleting state. If the recovery
+action does not resolve the issue, include the redacted JSON and exact
+command in a bug report.
 
 ## Bootstrap changed more files than expected
 
