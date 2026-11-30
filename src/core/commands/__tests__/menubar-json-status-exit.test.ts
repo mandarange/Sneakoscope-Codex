@@ -28,3 +28,9 @@ test('menubar JSON status exits nonzero when the reported state is not ready', a
   assert.equal(process.exitCode, 1);
   assert.equal(JSON.parse(output.join('\n')).schema, 'sks.menubar-status.v1');
 });
+
+// Test runs intentionally disable the real macOS refresh, which can write Codex config.
+test('menubar install only imports and refreshes the live model list after a successful install', async () => {
+  const source = await fs.readFile(path.join(process.cwd(), 'src', 'core', 'commands', 'menubar-command.ts'), 'utf8');
+  assert.match(source, /const modelRefresh = installed\.ok && installed\.status !== 'unsupported_platform'\s*\? await \(await import\('\.\.\/codex-lb\/model-refresh-after\.js'\)\)\.refreshModelListAfter\('menubar-install'\)\s*:\s*null/);
+});
