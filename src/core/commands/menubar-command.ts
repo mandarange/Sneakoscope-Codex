@@ -34,8 +34,10 @@ export async function menubarCommand(subcommand = 'status', args: string[] = [])
   }
   if (action === 'install') {
     const installed = await installSksMenuBar({ root, ...(home ? { home } : {}), apply: true, launch: !flag(args, '--no-launch'), quiet: flag(args, '--json') });
-    // SKS Center shows the list Codex sees, so the install ends with a model-list refresh.
-    const modelRefresh = await (await import('../codex-lb/model-refresh-after.js')).refreshModelListAfter('menubar-install');
+    // Refresh the live Codex list only after a successful SKS Center install.
+    const modelRefresh = installed.ok && installed.status !== 'unsupported_platform'
+      ? await (await import('../codex-lb/model-refresh-after.js')).refreshModelListAfter('menubar-install')
+      : null;
     const result = modelRefresh ? { ...installed, model_refresh: modelRefresh } : installed;
     if (flag(args, '--json')) {
       printJson(result);
