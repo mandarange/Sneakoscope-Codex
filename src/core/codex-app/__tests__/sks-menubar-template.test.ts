@@ -608,6 +608,18 @@ test('Providers configures independent bridge profiles through masked stdin with
   assert.doesNotMatch(secureEnvelope, /"ok": code == 0/);
 });
 
+test('Control Center distinguishes quick diagnostics from the full Overview Doctor', () => {
+  const sources = path.join(resolvePackagedMenuBarSourceRoot(), 'Sources');
+  const diagnostics = fs.readFileSync(path.join(sources, 'DiagnosticsViewController.swift'), 'utf8');
+  const overview = fs.readFileSync(path.join(sources, 'OverviewViewController.swift'), 'utf8');
+
+  assert.match(diagnostics, /primaryButton\("Run Quick Check"/);
+  assert.match(diagnostics, /processClient\.run\(\["doctor", "--json"\]/);
+  assert.match(diagnostics, /Deep diagnostics were not run\. Use Overview → Run Doctor/);
+  assert.match(overview, /button\("Run Doctor"/);
+  assert.match(overview, /processClient\.run\(\["doctor", "--full", "--json"\]/);
+});
+
 test('Control Center avoids competing Return defaults and protects recovery-sensitive settings', () => {
   const root = resolvePackagedMenuBarSourceRoot();
   const controlKit = fs.readFileSync(path.join(root, 'Sources', 'ControlKit.swift'), 'utf8');
@@ -619,7 +631,7 @@ test('Control Center avoids competing Return defaults and protects recovery-sens
   assert.match(controlKit, /isDefault: Bool = false/);
   assert.match(controlKit, /if isDefault \{ button\.keyEquivalent = "\\r" \}/);
   assert.match(updates, /Review and Update"[\s\S]*isDefault: true/);
-  assert.match(diagnostics, /Run Doctor"[\s\S]*isDefault: true/);
+  assert.match(diagnostics, /primaryButton\("Run Quick Check"[^\n]*isDefault: true/);
   assert.doesNotMatch(controlKit, /button\.keyEquivalent = "\\r"\s*\n\s*button\.setAccessibilityLabel/);
 
   assert.match(settings, /case unreadable/);

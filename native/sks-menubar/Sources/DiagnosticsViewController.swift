@@ -18,9 +18,9 @@ final class DiagnosticsViewController: NSViewController, ControlCenterPage {
     override func loadView() {
         let healthCard = NativeView.card(
             title: "Health checks",
-            subtitle: "Check local SKS and Codex health, then review the result.",
+            subtitle: "Run a quick local check. For deep diagnostics, use Run Doctor in Overview.",
             views: [status, NativeView.row([
-                ControlKit.primaryButton("Run Doctor", target: self, action: #selector(doctor), isDefault: true),
+                ControlKit.primaryButton("Run Quick Check", target: self, action: #selector(doctor), isDefault: true),
                 NativeView.button("Open Last Log", target: self, action: #selector(openLog))
             ])]
         )
@@ -77,12 +77,12 @@ final class DiagnosticsViewController: NSViewController, ControlCenterPage {
     @objc private func doctor() {
         guard !busy else { return }
         busy = true
-        status.stringValue = "Doctor is running…"
+        status.stringValue = "Quick check is running…"
         processClient.run(["doctor", "--json"], timeout: NativeView.mutationTimeout) { [weak self] result in
             guard let self = self else { return }
             self.busy = false
             if result.code == 0 {
-                self.status.stringValue = "Doctor completed with no blocking issue."
+                self.status.stringValue = "Quick check completed. Deep diagnostics were not run. Use Overview → Run Doctor if the issue persists."
                 self.refreshCodexGuidance()
                 return
             }
@@ -142,7 +142,7 @@ final class DiagnosticsViewController: NSViewController, ControlCenterPage {
             NSWorkspace.shared.open(URL(fileURLWithPath: AppRuntime.lastActionLogPath))
             status.stringValue = "Opened the latest redacted action log."
         } else {
-            status.stringValue = "No operation log exists yet. Run Doctor or another Center action first."
+            status.stringValue = "No operation log exists yet. Run Quick Check or another Center action first."
         }
     }
 
